@@ -1,0 +1,115 @@
+"table_name","constraint_name","constraint_type","definition","is_validated"
+"game_sessions","gs_accuracy_ck","CHECK","CHECK (((accuracy >= (0)::numeric) AND (accuracy <= (100)::numeric)))",True
+"game_sessions","gs_outcome_ck","CHECK","CHECK (((outcome)::text = ANY ((ARRAY['extracted'::character varying, 'exorcised'::character varying, 'caught'::character varying])::text[])))",True
+"game_sessions","gs_playtime_ck","CHECK","CHECK ((playtime_seconds >= 0))",True
+"game_sessions","gs_wpm_ck","CHECK","CHECK (((wpm >= (0)::numeric) AND (wpm <= (400)::numeric)))",True
+"game_sessions","gs_place_fk","FOREIGN KEY","FOREIGN KEY (place_id) REFERENCES haunted_places(place_id) ON DELETE RESTRICT",True
+"game_sessions","gs_user_fk","FOREIGN KEY","FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE",True
+"game_sessions","game_sessions_accuracy_not_null",NULL,"NOT NULL accuracy",True
+"game_sessions","game_sessions_outcome_not_null",NULL,"NOT NULL outcome",True
+"game_sessions","game_sessions_place_id_not_null",NULL,"NOT NULL place_id",True
+"game_sessions","game_sessions_played_at_not_null",NULL,"NOT NULL played_at",True
+"game_sessions","game_sessions_playtime_seconds_not_null",NULL,"NOT NULL playtime_seconds",True
+"game_sessions","game_sessions_session_id_not_null",NULL,"NOT NULL session_id",True
+"game_sessions","game_sessions_user_id_not_null",NULL,"NOT NULL user_id",True
+"game_sessions","game_sessions_wpm_not_null",NULL,"NOT NULL wpm",True
+"game_sessions","game_sessions_pkey","PRIMARY KEY","PRIMARY KEY (session_id)",True
+"ghost_required_items","gri_quantity_ck","CHECK","CHECK ((quantity_required > 0))",True
+"ghost_required_items","gri_ghost_fk","FOREIGN KEY","FOREIGN KEY (ghost_id) REFERENCES ghost_type(ghost_id) ON DELETE CASCADE",True
+"ghost_required_items","gri_item_fk","FOREIGN KEY","FOREIGN KEY (item_id) REFERENCES items(item_id) ON DELETE RESTRICT",True
+"ghost_required_items","ghost_required_items_ghost_id_not_null",NULL,"NOT NULL ghost_id",True
+"ghost_required_items","ghost_required_items_item_id_not_null",NULL,"NOT NULL item_id",True
+"ghost_required_items","ghost_required_items_quantity_required_not_null",NULL,"NOT NULL quantity_required",True
+"ghost_required_items","ghost_required_items_requirement_id_not_null",NULL,"NOT NULL requirement_id",True
+"ghost_required_items","ghost_required_items_pkey","PRIMARY KEY","PRIMARY KEY (requirement_id)",True
+"ghost_required_items","ghost_required_items_pair_uq","UNIQUE","UNIQUE (ghost_id, item_id)",True
+"ghost_type","ghost_type_behavior_ck","CHECK","CHECK (((behavior)::text = ANY ((ARRAY['stalker'::character varying, 'aggressive'::character varying, 'patrol'::character varying])::text[])))",True
+"ghost_type","ghost_type_hostility_ck","CHECK","CHECK (((hostility)::text = ANY ((ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying, 'extreme'::character varying])::text[])))",True
+"ghost_type","ghost_type_speed_ck","CHECK","CHECK (((movement_speed >= 1) AND (movement_speed <= 10)))",True
+"ghost_type","ghost_type_behavior_not_null",NULL,"NOT NULL behavior",True
+"ghost_type","ghost_type_ghost_id_not_null",NULL,"NOT NULL ghost_id",True
+"ghost_type","ghost_type_ghost_name_not_null",NULL,"NOT NULL ghost_name",True
+"ghost_type","ghost_type_hostility_not_null",NULL,"NOT NULL hostility",True
+"ghost_type","ghost_type_movement_speed_not_null",NULL,"NOT NULL movement_speed",True
+"ghost_type","ghost_type_pkey","PRIMARY KEY","PRIMARY KEY (ghost_id)",True
+"ghost_type","ghost_type_name_uq","UNIQUE","UNIQUE (ghost_name)",True
+"haunted_places","haunted_places_difficulty_ck","CHECK","CHECK (((difficulty)::text = ANY ((ARRAY['easy'::character varying, 'medium'::character varying, 'hard'::character varying])::text[])))",True
+"haunted_places","haunted_places_difficulty_not_null",NULL,"NOT NULL difficulty",True
+"haunted_places","haunted_places_is_unlocked_not_null",NULL,"NOT NULL is_unlocked",True
+"haunted_places","haunted_places_place_id_not_null",NULL,"NOT NULL place_id",True
+"haunted_places","haunted_places_place_name_not_null",NULL,"NOT NULL place_name",True
+"haunted_places","haunted_places_pkey","PRIMARY KEY","PRIMARY KEY (place_id)",True
+"haunted_places","haunted_places_name_uq","UNIQUE","UNIQUE (place_name)",True
+"items","items_type_ck","CHECK","CHECK (((item_type)::text = ANY ((ARRAY['ritual_salt'::character varying, 'relic'::character varying, 'candle'::character varying, 'talisman'::character varying])::text[])))",True
+"items","items_item_id_not_null",NULL,"NOT NULL item_id",True
+"items","items_item_name_not_null",NULL,"NOT NULL item_name",True
+"items","items_item_type_not_null",NULL,"NOT NULL item_type",True
+"items","items_pkey","PRIMARY KEY","PRIMARY KEY (item_id)",True
+"items","items_name_uq","UNIQUE","UNIQUE (item_name)",True
+"place_ghosts","place_ghosts_chance_ck","CHECK","CHECK (((spawn_chance >= 0) AND (spawn_chance <= 100)))",True
+"place_ghosts","place_ghosts_ghost_fk","FOREIGN KEY","FOREIGN KEY (ghost_id) REFERENCES ghost_type(ghost_id) ON DELETE CASCADE",True
+"place_ghosts","place_ghosts_place_fk","FOREIGN KEY","FOREIGN KEY (place_id) REFERENCES haunted_places(place_id) ON DELETE CASCADE",True
+"place_ghosts","place_ghosts_ghost_id_not_null",NULL,"NOT NULL ghost_id",True
+"place_ghosts","place_ghosts_is_boss_not_null",NULL,"NOT NULL is_boss",True
+"place_ghosts","place_ghosts_place_ghost_id_not_null",NULL,"NOT NULL place_ghost_id",True
+"place_ghosts","place_ghosts_place_id_not_null",NULL,"NOT NULL place_id",True
+"place_ghosts","place_ghosts_spawn_chance_not_null",NULL,"NOT NULL spawn_chance",True
+"place_ghosts","place_ghosts_pkey","PRIMARY KEY","PRIMARY KEY (place_ghost_id)",True
+"place_ghosts","place_ghosts_pair_uq","UNIQUE","UNIQUE (place_id, ghost_id)",True
+"place_item_spawns","pis_quantity_ck","CHECK","CHECK ((quantity_available > 0))",True
+"place_item_spawns","pis_item_fk","FOREIGN KEY","FOREIGN KEY (item_id) REFERENCES items(item_id) ON DELETE RESTRICT",True
+"place_item_spawns","pis_place_fk","FOREIGN KEY","FOREIGN KEY (place_id) REFERENCES haunted_places(place_id) ON DELETE CASCADE",True
+"place_item_spawns","place_item_spawns_item_id_not_null",NULL,"NOT NULL item_id",True
+"place_item_spawns","place_item_spawns_place_id_not_null",NULL,"NOT NULL place_id",True
+"place_item_spawns","place_item_spawns_quantity_available_not_null",NULL,"NOT NULL quantity_available",True
+"place_item_spawns","place_item_spawns_spawn_id_not_null",NULL,"NOT NULL spawn_id",True
+"place_item_spawns","place_item_spawns_spawn_location_not_null",NULL,"NOT NULL spawn_location",True
+"place_item_spawns","place_item_spawns_pkey","PRIMARY KEY","PRIMARY KEY (spawn_id)",True
+"user_inventory","ui_quantity_ck","CHECK","CHECK ((quantity >= 0))",True
+"user_inventory","ui_item_fk","FOREIGN KEY","FOREIGN KEY (item_id) REFERENCES items(item_id) ON DELETE RESTRICT",True
+"user_inventory","ui_user_fk","FOREIGN KEY","FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE",True
+"user_inventory","user_inventory_inventory_id_not_null",NULL,"NOT NULL inventory_id",True
+"user_inventory","user_inventory_item_id_not_null",NULL,"NOT NULL item_id",True
+"user_inventory","user_inventory_quantity_not_null",NULL,"NOT NULL quantity",True
+"user_inventory","user_inventory_user_id_not_null",NULL,"NOT NULL user_id",True
+"user_inventory","user_inventory_pkey","PRIMARY KEY","PRIMARY KEY (inventory_id)",True
+"user_inventory","user_inventory_pair_uq","UNIQUE","UNIQUE (user_id, item_id)",True
+"user_place_progress","upp_accuracy_ck","CHECK","CHECK (((best_accuracy >= (0)::numeric) AND (best_accuracy <= (100)::numeric)))",True
+"user_place_progress","upp_status_ck","CHECK","CHECK (((status)::text = ANY ((ARRAY['unlocked'::character varying, 'in_progress'::character varying, 'cleared'::character varying])::text[])))",True
+"user_place_progress","upp_wpm_ck","CHECK","CHECK ((best_wpm >= (0)::numeric))",True
+"user_place_progress","upp_place_fk","FOREIGN KEY","FOREIGN KEY (place_id) REFERENCES haunted_places(place_id) ON DELETE CASCADE",True
+"user_place_progress","upp_user_fk","FOREIGN KEY","FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE",True
+"user_place_progress","user_place_progress_exploration_completed_not_null",NULL,"NOT NULL exploration_completed",True
+"user_place_progress","user_place_progress_place_id_not_null",NULL,"NOT NULL place_id",True
+"user_place_progress","user_place_progress_progress_id_not_null",NULL,"NOT NULL progress_id",True
+"user_place_progress","user_place_progress_ritual_completed_not_null",NULL,"NOT NULL ritual_completed",True
+"user_place_progress","user_place_progress_status_not_null",NULL,"NOT NULL status",True
+"user_place_progress","user_place_progress_user_id_not_null",NULL,"NOT NULL user_id",True
+"user_place_progress","user_place_progress_pkey","PRIMARY KEY","PRIMARY KEY (progress_id)",True
+"user_place_progress","upp_user_place_uq","UNIQUE","UNIQUE (user_id, place_id)",True
+"users","users_completed_ck","CHECK","CHECK ((total_locations_completed >= 0))",True
+"users","users_playtime_ck","CHECK","CHECK ((total_playtime >= 0))",True
+"users","users_created_at_not_null",NULL,"NOT NULL created_at",True
+"users","users_email_not_null",NULL,"NOT NULL email",True
+"users","users_password_not_null",NULL,"NOT NULL password",True
+"users","users_total_locations_completed_not_null",NULL,"NOT NULL total_locations_completed",True
+"users","users_total_playtime_not_null",NULL,"NOT NULL total_playtime",True
+"users","users_user_id_not_null",NULL,"NOT NULL user_id",True
+"users","users_username_not_null",NULL,"NOT NULL username",True
+"users","users_pkey","PRIMARY KEY","PRIMARY KEY (user_id)",True
+"users","users_email_uq","UNIQUE","UNIQUE (email)",True
+"word_bank","word_bank_action_ck","CHECK","CHECK (((action_type)::text = ANY ((ARRAY['movement'::character varying, 'hide'::character varying, 'interact'::character varying, 'exorcise'::character varying])::text[])))",True
+"word_bank","word_bank_difficulty_ck","CHECK","CHECK (((difficulty)::text = ANY ((ARRAY['easy'::character varying, 'medium'::character varying, 'hard'::character varying])::text[])))",True
+"word_bank","word_bank_time_ck","CHECK","CHECK (((time_limit >= 1) AND (time_limit <= 60)))",True
+"word_bank","word_bank_action_type_not_null",NULL,"NOT NULL action_type",True
+"word_bank","word_bank_difficulty_not_null",NULL,"NOT NULL difficulty",True
+"word_bank","word_bank_time_limit_not_null",NULL,"NOT NULL time_limit",True
+"word_bank","word_bank_word_id_not_null",NULL,"NOT NULL word_id",True
+"word_bank","word_bank_word_not_null",NULL,"NOT NULL word",True
+"word_bank","word_bank_pkey","PRIMARY KEY","PRIMARY KEY (word_id)",True
+"word_bank","word_bank_word_action_uq","UNIQUE","UNIQUE (word, action_type)",True
+"word_bank_has_haunted_places","wb_hph_place_fk","FOREIGN KEY","FOREIGN KEY (haunted_places_place_id) REFERENCES haunted_places(place_id)",True
+"word_bank_has_haunted_places","wb_hph_word_fk","FOREIGN KEY","FOREIGN KEY (word_bank_word_id) REFERENCES word_bank(word_id)",True
+"word_bank_has_haunted_places","word_bank_has_haunted_places_haunted_places_place_id_not_null",NULL,"NOT NULL haunted_places_place_id",True
+"word_bank_has_haunted_places","word_bank_has_haunted_places_word_bank_word_id_not_null",NULL,"NOT NULL word_bank_word_id",True
+"word_bank_has_haunted_places","word_bank_has_haunted_places_pkey","PRIMARY KEY","PRIMARY KEY (word_bank_word_id, haunted_places_place_id)",True

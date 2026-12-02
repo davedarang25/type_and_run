@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { C, mono } from '../theme';
+
 
 /**
  * Jumpscare overlay — ported from flutter_game/lib/ui/widgets/jumpscare_overlay.dart
@@ -43,13 +44,13 @@ export function JumpscareOverlay({
 
   // sin/cos of the Flutter phase, sampled across the animation
   const translateX = progress.interpolate({
-    inputRange: [0, 0.16, 0.32, 0.48, 0.64, 0.8, 1],
-    outputRange: [0, 0, 0, 0, 0, 0, 0],
+    inputRange: [0, 1],
+    outputRange: [0, 0],
   });
 
   const translateY = progress.interpolate({
-    inputRange: [0, 0.2, 0.36, 0.52, 0.68, 0.84, 1],
-    outputRange: [0, 0, 0, 0, 0, 0, 0],
+    inputRange: [0, 1],
+    outputRange: [0, 0],
   });
 
   const rotate = progress.interpolate({
@@ -69,12 +70,23 @@ export function JumpscareOverlay({
     outputRange: [0.9, 0.4, 0, 0],
     extrapolate: 'clamp',
   });
+  const { width, height } = useWindowDimensions();
 
   return (
-    <View style={styles.root} accessibilityRole="alert" accessibilityLabel="Caught">
+    <View
+  style={[
+      styles.root,
+      {
+        width,
+        height,
+      },
+    ]}
+    accessibilityRole="alert"
+    accessibilityLabel="Caught"
+  >
       <Animated.Image
         source={SCARE}
-        resizeMode="contain"
+        resizeMode="cover"
         style={[StyleSheet.absoluteFill, { transform: [{ translateX }, { translateY }, { rotate }, { scale }] }]}
       />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.blood, { opacity: blood }]} />
@@ -85,9 +97,22 @@ export function JumpscareOverlay({
 }
 
 const styles = StyleSheet.create({
-  root: { ...StyleSheet.absoluteFill, backgroundColor: C.void, zIndex: 90, overflow: 'hidden' },
-  blood: { backgroundColor: 'rgba(224,49,63,0.55)' },
-  flash: { backgroundColor: '#ffffff' },
+  root: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: C.void,
+    zIndex: 90,
+    overflow: 'hidden',
+  },
+  blood: {
+    backgroundColor: 'rgba(224,49,63,0.55)',
+  },
+  flash: {
+    backgroundColor: '#ffffff',
+  },
   caption: {
     position: 'absolute',
     bottom: 26,
