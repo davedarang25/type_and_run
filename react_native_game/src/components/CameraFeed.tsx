@@ -210,19 +210,18 @@ export function CameraFeed({
         },
       ]}
     >
-      {/* The corridor the streamer is standing in. */}
+      {/* Main hallway background */}
         <Image
           source={PLATE[atmosphere] ?? PLATE.flickering}
-          resizeMode="contain"
-          style={[StyleSheet.absoluteFill, styles.plate]}
+          resizeMode="cover"
+          style={styles.plate}
         />
 
-        {/* The chase corridor appears when something starts running. */}
+      {/* Chase hallway background */}
         <Image
           source={CHASE_PLATE}
-          resizeMode="contain"
+          resizeMode="cover"
           style={[
-            StyleSheet.absoluteFill,
             styles.plate,
             { opacity: chasing ? 0.88 : 0 },
           ]}
@@ -314,6 +313,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   plate: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
     opacity: 0.95,
   },
   apparition: {
@@ -339,7 +345,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(200,205,215,0.18)',
   },
   vignette: {
-    ...StyleSheet.absoluteFill,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     borderRadius: 12,
     borderWidth: 30,
     borderColor: 'rgba(0,0,0,0.35)',
