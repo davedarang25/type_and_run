@@ -85,7 +85,7 @@ export function JumpscareOverlay({
 }
 
 const styles = StyleSheet.create({
-  root: { ...StyleSheet.absoluteFillObject, backgroundColor: C.void, zIndex: 90, overflow: 'hidden' },
+  root: { ...StyleSheet.absoluteFill, backgroundColor: C.void, zIndex: 90, overflow: 'hidden' },
   blood: { backgroundColor: 'rgba(224,49,63,0.55)' },
   flash: { backgroundColor: '#ffffff' },
   caption: {

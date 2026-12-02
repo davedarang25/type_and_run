@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(200,205,215,0.18)',
   },
   vignette: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderRadius: 12,
     borderWidth: 30,
     borderColor: 'rgba(0,0,0,0.35)',
