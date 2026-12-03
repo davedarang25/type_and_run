@@ -1,14 +1,26 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
   Image,
   StyleSheet,
+  useWindowDimensions,
   View,
   type LayoutChangeEvent,
 } from 'react-native';
-import Svg, { Line, Polygon, Rect } from 'react-native-svg';
+
+import Svg, {
+  Line,
+  Polygon,
+  Rect,
+} from 'react-native-svg';
+
 import {
   corridorShapes,
   initialWalk,
@@ -20,6 +32,7 @@ import {
   walkStumble,
   type WalkState,
 } from '../engine/walkCamera';
+
 import { gameStore } from '../store';
 import { C } from '../theme';
 
@@ -30,7 +43,6 @@ const TINT: Record<string, string> = {
   flooded: '#0b1420',
 };
 
-/** Realistic backrooms plates behind the drawn corridor. */
 const PLATE: Record<string, number> = {
   flickering: require('../../assets/backrooms/lobby.jpg'),
   misty: require('../../assets/backrooms/warehouse.jpg'),
@@ -40,12 +52,6 @@ const PLATE: Record<string, number> = {
 
 const CHASE_PLATE = require('../../assets/backrooms/chase.jpg');
 
-/**
- * The "camera" viewport, carried by a walking streamer:
- *   the world layer (corridor + ghost) bobs with every keystroke on a movement word,
- *   lurches forward on each completed word, stumbles on typos, and runs during a chase.
- * The typed word (children) stays steady on top so it's always readable.
- */
 export function CameraFeed({
   proximity,
   chasing,
@@ -57,23 +63,39 @@ export function CameraFeed({
   atmosphere: string;
   children: ReactNode;
 }) {
-  const [size, setSize] = useState({ w: 0, h: 0 });
+  const { width } = useWindowDimensions();
+  const compact = width < 600;
+
+  const [size, setSize] = useState({
+    w: 0,
+    h: 0,
+  });
+
   const walk = useRef<WalkState>(initialWalk());
   const [, setFrame] = useState(0);
+
   const pulse = useRef(new Animated.Value(0)).current;
   const drift = useRef(new Animated.Value(0)).current;
 
-  // Feed footsteps from the game: keystrokes, completed words, typos.
+  // Feed footsteps from the game
   useEffect(
     () =>
       gameStore.subscribe((s, prev) => {
-        if (s.phase !== 'exploring' && s.phase !== 'exorcism') return;
+        if (
+          s.phase !== 'exploring' &&
+          s.phase !== 'exorcism'
+        ) {
+          return;
+        }
 
-        const walking = isWalkingPrompt(prev.prompt?.kind);
+        const walking = isWalkingPrompt(
+          prev.prompt?.kind,
+        );
 
         if (
           walking &&
-          s.stats.correctKeystrokes > prev.stats.correctKeystrokes
+          s.stats.correctKeystrokes >
+            prev.stats.correctKeystrokes
         ) {
           walk.current = walkKeystroke(walk.current);
         }
@@ -92,7 +114,7 @@ export function CameraFeed({
     [],
   );
 
-  // Animate every frame.
+  // Animate walking camera
   useEffect(() => {
     let raf = 0;
     let last = Date.now();
@@ -107,7 +129,9 @@ export function CameraFeed({
       );
 
       last = now;
+
       setFrame((f) => (f + 1) % 1_000_000);
+
       raf = requestAnimationFrame(loop);
     };
 
@@ -116,6 +140,7 @@ export function CameraFeed({
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  // Atmosphere animation
   useEffect(() => {
     const p = Animated.loop(
       Animated.sequence([
@@ -138,13 +163,13 @@ export function CameraFeed({
           toValue: 1,
           duration: 2500,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
         Animated.timing(drift, {
           toValue: 0,
           duration: 2500,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
       ]),
     );
@@ -158,16 +183,21 @@ export function CameraFeed({
     };
   }, [pulse, drift]);
 
+  // Measure actual camera viewport
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
 
     if (width !== size.w || height !== size.h) {
-      setSize({ w: width, h: height });
+      setSize({
+        w: width,
+        h: height,
+      });
     }
   };
 
   const p = proximity / 100;
   const running = !!gameStore.getState().chase;
+
   const pose = walkPose(
     walk.current,
     running,
@@ -204,6 +234,7 @@ export function CameraFeed({
       onLayout={onLayout}
       style={[
         styles.feed,
+        compact ? styles.feedMobile : styles.feedDesktop,
         {
           backgroundColor: TINT[atmosphere] ?? '#15161b',
           borderColor,
@@ -211,23 +242,25 @@ export function CameraFeed({
       ]}
     >
       {/* Main hallway background */}
-        <Image
-          source={PLATE[atmosphere] ?? PLATE.flickering}
-          resizeMode="cover"
-          style={styles.plate}
-        />
+      <Image
+        source={PLATE[atmosphere] ?? PLATE.flickering}
+        resizeMode="cover"
+        style={styles.plate}
+      />
 
       {/* Chase hallway background */}
-        <Image
-          source={CHASE_PLATE}
-          resizeMode="cover"
-          style={[
-            styles.plate,
-            { opacity: chasing ? 0.88 : 0 },
-          ]}
-        />
+      <Image
+        source={CHASE_PLATE}
+        resizeMode="cover"
+        style={[
+          styles.plate,
+          {
+            opacity: chasing ? 0.88 : 0,
+          },
+        ]}
+      />
 
-      {/* World layer: moves with the walking camera. */}
+      {/* Moving world layer */}
       <View
         pointerEvents="none"
         style={[
@@ -281,6 +314,7 @@ export function CameraFeed({
           </Svg>
         )}
 
+        {/* Ghost apparition */}
         <Animated.View
           style={[
             styles.apparition,
@@ -298,7 +332,13 @@ export function CameraFeed({
         </Animated.View>
       </View>
 
-      <View pointerEvents="none" style={styles.vignette} />
+      {/* Screen vignette */}
+      <View
+        pointerEvents="none"
+        style={styles.vignette}
+      />
+
+      {/* Typing menu and game interface */}
       {children}
     </Animated.View>
   );
@@ -307,11 +347,21 @@ export function CameraFeed({
 const styles = StyleSheet.create({
   feed: {
     width: '100%',
-    aspectRatio: 16 / 9,
     borderWidth: 2,
     borderRadius: 12,
     overflow: 'hidden',
   },
+
+  // Desktop: preserve widescreen appearance
+  feedDesktop: {
+    aspectRatio: 16 / 9,
+  },
+
+  // Mobile: match Flutter's taller camera viewport
+  feedMobile: {
+    aspectRatio: 0.78,
+  },
+
   plate: {
     position: 'absolute',
     top: 0,
@@ -322,18 +372,21 @@ const styles = StyleSheet.create({
     height: '100%',
     opacity: 0.95,
   },
+
   apparition: {
     position: 'absolute',
     top: '14%',
     alignSelf: 'center',
     alignItems: 'center',
   },
+
   head: {
     width: 48,
     height: 58,
     borderRadius: 30,
     backgroundColor: 'rgba(220,225,230,0.35)',
   },
+
   body: {
     width: 110,
     height: 200,
@@ -344,6 +397,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 24,
     backgroundColor: 'rgba(200,205,215,0.18)',
   },
+
   vignette: {
     position: 'absolute',
     top: 0,

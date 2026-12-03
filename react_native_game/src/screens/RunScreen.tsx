@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+
 import {
   ScrollView,
   StyleSheet,
@@ -7,16 +8,29 @@ import {
   View,
 } from 'react-native';
 
-import { lurkingGhost, STEPS_PER_ROOM } from '../engine/ghostAI';
-import { requiredItems, ritualTargets } from '../engine/ritual';
-import { repository, useGame } from '../store';
+import {
+  lurkingGhost,
+  STEPS_PER_ROOM,
+} from '../engine/ghostAI';
+
+import {
+  requiredItems,
+  ritualTargets,
+} from '../engine/ritual';
+
+import {
+  repository,
+  useGame,
+} from '../store';
 
 import { CameraFeed } from '../components/CameraFeed';
+
 import {
   EventLog,
   GhostMeter,
   InventoryPanel,
 } from '../components/Panels';
+
 import { TimerBar } from '../components/TimerBar';
 import { TypingPrompt } from '../components/TypingPrompt';
 
@@ -32,14 +46,18 @@ const PHASE_TEXT: Partial<Record<string, string>> = {
   saving: 'Uploading footage…',
 };
 
+// STREAM HEADER
+
 function StreamHeader({
   title,
   viewers,
   startedAt,
+  compact,
 }: {
   title: string;
   viewers: number;
   startedAt: number;
+  compact: boolean;
 }) {
   const [now, setNow] = useState(Date.now());
 
@@ -55,7 +73,12 @@ function StreamHeader({
   const blink = Math.floor(now / 600) % 2 === 0;
 
   return (
-    <View style={styles.header}>
+    <View
+      style={[
+        styles.header,
+        compact && styles.headerMobile,
+      ]}
+    >
       <View
         style={[
           styles.dot,
@@ -66,25 +89,44 @@ function StreamHeader({
       <Text
         style={[
           T.label,
-          { color: C.blood, fontWeight: 'bold' },
+          {
+            color: C.blood,
+            fontWeight: 'bold',
+          },
         ]}
       >
         LIVE
       </Text>
 
       <Text
-        style={[T.display, { fontSize: 17 }]}
+        style={[
+          T.display,
+          {
+            fontSize: compact ? 16 : 17,
+          },
+        ]}
         numberOfLines={1}
       >
         {title}
       </Text>
 
-      <Text style={T.dim}>
+      <Text
+        style={[
+          T.dim,
+          compact && styles.headerSmallText,
+        ]}
+      >
         {String(Math.floor(secs / 60)).padStart(2, '0')}:
         {String(secs % 60).padStart(2, '0')}
       </Text>
 
-      <Text style={[T.dim, { marginLeft: 'auto' }]}>
+      <Text
+        style={[
+          T.dim,
+          { marginLeft: 'auto' },
+          compact && styles.headerSmallText,
+        ]}
+      >
         👁 {viewers}
       </Text>
 
@@ -95,11 +137,15 @@ function StreamHeader({
   );
 }
 
+// MAIN RUN SCREEN
+
 export function RunScreen() {
   const s = useGame((st) => st);
 
   const { width } = useWindowDimensions();
+
   const wide = width >= 900;
+  const compact = width < 600;
 
   const content = s.content!;
 
@@ -116,7 +162,8 @@ export function RunScreen() {
       ) ?? null
     : null;
 
-  const hunting = !!s.chase || s.phase === 'exorcism';
+  const hunting =
+    !!s.chase || s.phase === 'exorcism';
 
   const itemsFound = Object.values(
     s.sessionInventory,
@@ -130,19 +177,28 @@ export function RunScreen() {
     Math.round(s.ghostProximity * 2.2);
 
   // GAME CAMERA FEED
+
   const feed = (
     <CameraFeed
       proximity={s.ghostProximity}
       chasing={hunting}
       atmosphere={content.place.atmosphere}
     >
-      <View style={styles.feedInner}>
-
+      <View
+        style={[
+          styles.feedInner,
+          compact && styles.feedInnerMobile,
+        ]}
+      >
         {/* ROOM INFORMATION */}
+
         <View style={styles.between}>
           <Text style={T.label}>
             Room {s.room + 1} · step{' '}
-            {Math.min(s.stepInRoom + 1, STEPS_PER_ROOM)}
+            {Math.min(
+              s.stepInRoom + 1,
+              STEPS_PER_ROOM,
+            )}
             /{STEPS_PER_ROOM}
           </Text>
 
@@ -152,7 +208,14 @@ export function RunScreen() {
         </View>
 
         {/* CENTER MENU AND TYPING AREA */}
-        <View style={styles.center}>
+
+        <View
+          style={[
+            styles.center,
+            compact && styles.centerMobile,
+          ]}
+        >
+          {/* CHASE ALERT */}
 
           {chaseGhost && s.chase && (
             <Text
@@ -167,6 +230,8 @@ export function RunScreen() {
             </Text>
           )}
 
+          {/* EXORCISM ALERT */}
+
           {s.exorcism && (
             <Text
               style={[
@@ -180,6 +245,7 @@ export function RunScreen() {
           )}
 
           {/* PHASE MESSAGE */}
+
           {PHASE_TEXT[s.phase] && (
             <Text
               style={[
@@ -187,6 +253,7 @@ export function RunScreen() {
                 s.phase === 'decision'
                   ? styles.menuMessage
                   : styles.centerText,
+                compact && styles.menuMessageMobile,
               ]}
             >
               {PHASE_TEXT[s.phase]}
@@ -194,6 +261,7 @@ export function RunScreen() {
           )}
 
           {/* MISSING RITUAL ITEMS */}
+
           {s.phase === 'insufficient' &&
             s.missing.map((m) => (
               <Text
@@ -213,6 +281,7 @@ export function RunScreen() {
             ))}
 
           {/* TYPING PROMPT */}
+
           {s.prompt && (
             <TypingPrompt
               prompt={s.prompt}
@@ -222,29 +291,37 @@ export function RunScreen() {
           )}
 
           {/* TIMER */}
-          {s.prompt && <TimerBar />}
 
+          {s.prompt && <TimerBar />}
         </View>
 
-        {/* INSTRUCTIONS */}
+        {/* BOTTOM INSTRUCTIONS */}
+
         <Text
           style={[
             T.dim,
             styles.instruction,
+            compact && styles.instructionMobile,
           ]}
         >
           {s.prompt?.kind === 'choice'
             ? 'Type an option (or tap it).'
             : 'Just type. Mistakes cost time and bring them closer.'}
         </Text>
-
       </View>
     </CameraFeed>
   );
 
   // RIGHT SIDEBAR
+
   const sidebar = (
-    <View style={[T.card, { gap: 22 }]}>
+    <View
+      style={[
+        T.card,
+        { gap: compact ? 16 : 22 },
+      ]}
+    >
+      {/* GHOST METER */}
 
       <GhostMeter
         proximity={s.ghostProximity}
@@ -257,8 +334,12 @@ export function RunScreen() {
         chasing={hunting}
       />
 
+      {/* TARGET INFORMATION */}
+
       <View style={{ gap: 4 }}>
-        <Text style={T.label}>Target</Text>
+        <Text style={T.label}>
+          Target
+        </Text>
 
         <Text style={T.text}>
           {boss?.ghost_name}
@@ -281,6 +362,8 @@ export function RunScreen() {
         </Text>
       </View>
 
+      {/* INVENTORY */}
+
       <InventoryPanel
         items={content.items}
         session={s.sessionInventory}
@@ -288,22 +371,32 @@ export function RunScreen() {
         required={required}
       />
 
-      <EventLog log={s.log} />
+      {/* EVENT LOG */}
 
+      <EventLog log={s.log} />
     </View>
   );
 
   // MAIN SCREEN
+
   return (
     <ScrollView
-      contentContainerStyle={styles.page}
+      contentContainerStyle={[
+        styles.page,
+        compact && styles.pageMobile,
+      ]}
       keyboardShouldPersistTaps="always"
     >
+      {/* STREAM HEADER */}
+
       <StreamHeader
         title={content.place.place_name}
         viewers={viewers}
         startedAt={s.sessionStartedAt}
+        compact={compact}
       />
+
+      {/* RESPONSIVE GAME LAYOUT */}
 
       {wide ? (
         <View style={styles.row}>
@@ -316,7 +409,12 @@ export function RunScreen() {
           </View>
         </View>
       ) : (
-        <View style={{ gap: 14 }}>
+        <View
+          style={[
+            styles.mobileLayout,
+            compact && styles.mobileLayoutCompact,
+          ]}
+        >
           {feed}
           {sidebar}
         </View>
@@ -326,7 +424,9 @@ export function RunScreen() {
 }
 
 // STYLES
+
 const styles = StyleSheet.create({
+  // MAIN PAGE
 
   page: {
     padding: 14,
@@ -336,11 +436,31 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
 
+  pageMobile: {
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 24,
+    gap: 16,
+  },
+
+  // STREAM HEADER
+
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     flexWrap: 'wrap',
+  },
+
+  headerMobile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    flexWrap: 'nowrap',
+  },
+
+  headerSmallText: {
+    fontSize: 11,
   },
 
   dot: {
@@ -358,13 +478,26 @@ const styles = StyleSheet.create({
     fontSize: 9,
   },
 
+  // DESKTOP LAYOUT
+
   row: {
     flexDirection: 'row',
     gap: 18,
     alignItems: 'flex-start',
   },
 
+  // MOBILE LAYOUT
+
+  mobileLayout: {
+    gap: 14,
+  },
+
+  mobileLayoutCompact: {
+    gap: 14,
+  },
+
   // CAMERA FEED CONTENT
+
   feedInner: {
     position: 'absolute',
     top: 0,
@@ -376,12 +509,20 @@ const styles = StyleSheet.create({
     gap: 20,
   },
 
+  feedInnerMobile: {
+    padding: 16,
+    gap: 10,
+  },
+
   between: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 6,
   },
 
   // CENTERED MENU
+
   center: {
     flex: 1,
     width: '100%',
@@ -389,9 +530,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 22,
     paddingHorizontal: 12,
+    minHeight: 0,
+  },
+
+  centerMobile: {
+    flex: 1,
+    gap: 12,
+    paddingHorizontal: 6,
   },
 
   // ROOM CLEAR MESSAGE
+
   menuMessage: {
     fontFamily: mono,
     fontSize: 20,
@@ -401,12 +550,21 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
 
+  menuMessageMobile: {
+    fontSize: 15,
+    lineHeight: 22,
+    maxWidth: '100%',
+    textAlign: 'center',
+    marginBottom: 4,
+  },
+
   centerText: {
     textAlign: 'center',
     maxWidth: '90%',
   },
 
   // GAME ALERT
+
   alert: {
     fontFamily: mono,
     fontSize: 12,
@@ -416,9 +574,15 @@ const styles = StyleSheet.create({
   },
 
   // BOTTOM INSTRUCTIONS
+
   instruction: {
     fontSize: 12,
     textAlign: 'center',
   },
 
+  instructionMobile: {
+    fontSize: 11,
+    lineHeight: 16,
+    textAlign: 'center',
+  },
 });
