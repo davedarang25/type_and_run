@@ -47,7 +47,7 @@ class _TypeToRunAppState extends ConsumerState<TypeToRunApp> {
         body: SafeArea(
           child: TypingInput(
             acceptKeys: !jumpscareActive && _typingPhases.contains(phase),
-            holdFocus: _typingPhases.contains(phase),
+            holdFocus: !jumpscareActive && _typingPhases.contains(phase),
             focusTrigger: (phase, promptShownAt, jumpscareActive),
             onChar: ref.read(gameEngineProvider.notifier).pressKey,
             child: screen,
