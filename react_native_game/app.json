@@ -27,6 +27,11 @@
     "backgroundColor": "#07080a",
     "plugins": [
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e9cca6c3-9abc-4d9a-921b-78542f30eac9"
+      }
+    }
   }
 }
